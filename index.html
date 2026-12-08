@@ -934,11 +934,11 @@ function renderDial(){const q=state.q,s=q.dial,st=q.stage,steps=[['predict','Pre
 function dialStage(q,st){q.stage=st;q.hint={predict:q.hint,try:'Move the slider to the named stop. Each stop redraws the amino acid in its main form there.',explain:'Compare the table at pH 7.4 with the table now: which groups gained or lost H⁺?',apply:'Use the same rules: strong acid → every –COO⁻ becomes –COOH; strong base → every –NH₃⁺ becomes –NH₂; at the pI the charges cancel. Then add up the groups.'}[st]||q.hint;renderDial();}
 function dialObserved(q){const s=q.dial,a=dialGroups(s.name,'zwit'),b=dialGroups(s.name,s.target);
  q.obs=`<div class="dial-obs"><div class="result-title"><span>👀</span> What changed</div><table><tr><th>Group</th><th>pH 7.4</th><th>${DIAL_STOPS[s.target]}</th></tr>${a.map((g,i)=>`<tr><td>${g[0].split(':')[0]}</td><td>${g[0].split(': ')[1]} (${sgnTxt(g[1])})</td><td>${b[i][0].split(': ')[1]} (${sgnTxt(b[i][1])})</td></tr>`).join('')}<tr><th>Net charge</th><th>${sgnTxt(s.q0)}</th><th>${sgnTxt(s.q1)}</th></tr></table><p>${q.pred===sgnTxt(s.q1)?'✅ Your prediction was right.':'Your prediction was <i>'+q.pred+'</i>. The dial says otherwise. That is fine: now figure out why.'}</p></div>`;
- dialStage(q,'explain');$('art').querySelector('.dial-obs')?.scrollIntoView({block:'nearest',behavior:DIAL_RM()?'auto':'smooth'});}
+ dialStage(q,'explain');{const o=$('art').querySelector('.dial-obs');if(o){if(window.ddView)ddView.reveal(o,{keep:$('art')});else o.scrollIntoView({block:'nearest',behavior:DIAL_RM()?'auto':'smooth'})}}}
 document.addEventListener('click',e=>{const q=state.q;if(!q||q.kind!=='lab'||state.done)return;const b=e.target.closest('button');if(!b||b.disabled)return;const s=q.dial;
  if(b.dataset.dp){e.stopImmediatePropagation();q.pred=b.dataset.dp;dialStage(q,'try');$('phDial')?.focus({preventScroll:true});return}
  if(b.dataset.de){e.stopImmediatePropagation();if(b.dataset.de===s.explain.answer){q.exMsg='';const m=mcq({topic:q.topic,tag:q.tag,prompt:s.apply.prompt,right:s.apply.answer,wrongs:s.opts.filter(o=>o!==s.apply.answer).map(o=>o===sgnTxt(s.q1)?[o,`That is ${s.name}'s charge here. ${s.other[0].toUpperCase()+s.other.slice(1)} has a different side chain (${AA[s.other][1]}), so count its groups again.`,'dial:apply-copied']:o===sgnTxt(dialNet(s.other,'zwit'))?[o,`That is ${s.other}'s charge at pH 7.4. In this solution the backbone groups change too.`,'dial:apply-stayed-7.4']:[o,`Go group by group for ${s.other}: α-amino, α-carboxyl, then the side chain, and add the charges.`,'dial:apply-count']),keep:s.opts,solution:s.apply.solution,hint:''});q.choices=m.choices;dialStage(q,'apply');q.kind='choice';$('choices').querySelector('.choice')?.focus({preventScroll:true});return}
-  q.exTried.push(b.dataset.de);q.exMsg='<b>Not quite.</b> '+(s.explain.why[b.dataset.de]||'Look at the table again.');renderDial();$('art').querySelector('.dial-exfb')?.scrollIntoView({block:'nearest',behavior:DIAL_RM()?'auto':'smooth'});}},true);
+  q.exTried.push(b.dataset.de);q.exMsg='<b>Not quite.</b> '+(s.explain.why[b.dataset.de]||'Look at the table again.');renderDial();{const o=$('art').querySelector('.dial-exfb');if(o){if(window.ddView)ddView.reveal(o,{keep:$('art')});else o.scrollIntoView({block:'nearest',behavior:DIAL_RM()?'auto':'smooth'})}}}},true);
 document.addEventListener('input',e=>{if(e.target.id!=='phDial')return;const q=state.q;if(!q||!q.dial||q.stage!=='try')return;q.pos=+e.target.value;const s=q.dial,stop=s.stops[q.pos];
  $('dialNow').textContent=DIAL_STOPS[stop];e.target.setAttribute('aria-valuetext',DIAL_STOPS[stop]);const v=$('art').querySelector('.dial-view');if(v)v.outerHTML=dialView(q);
  if(stop===s.target){e.target.disabled=true;setTimeout(()=>{if(state.q===q&&q.stage==='try')dialObserved(q)},DIAL_RM()?200:900);}});
@@ -1200,7 +1200,9 @@ function showSolution() {
 }
 const coarse = () => { try { return matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } };
 function scrollToQuestion() {
-  const el = $('play'), r = el.getBoundingClientRect();
+  const el = $('play');
+  if (window.ddView) { ddView.toQuestion(el); return; }   /* shared helper: also works inside Canvas (frame-relative checks below never fire there) */
+  const r = el.getBoundingClientRect();
   const embedded = document.documentElement.classList.contains('dd-embedded');
   if (embedded || r.top < 0 || r.top > innerHeight * 0.35) { try { el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } }
 }
