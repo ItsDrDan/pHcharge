@@ -8,6 +8,7 @@ Study game for CHEM 3B acid–base chemistry: textbook Sections 4.10 (acidity of
 - `ASSETS.md`: the art list (mascot Pip, logo, badges). Stand-ins show until the files exist.
 - First-time tour (🧭 Tour button replays it), from the shared `games/brand/tour.v2.js`. It starts on its own only for a new student, never on a deep link.
 - Links: `?topic=aa74,pi` opens topics directly; `?mode=exam` opens Exam Practice.
+- v3.1.2 (2026-12-18, review fixes): peptide net-charge choices stay in order and reach ±4; tyrosine and cysteine are no longer asked about strong base (their –OH/–SH also lose H⁺ there, which the drawings don't show) and are left out of the pH Dial; More tips no longer mentions a Step by step button that never shows; a wrong try then Show answer counts once in Tried even if track.js did not load.
 - v3.1 (2026-12-15): Desktop layout (1100 px and wider: laptops and desktops). The topic picker runs down the left and the play card sits beside it, so a question shows on the first screen (the card starts at about 300 px instead of 800 to 1,060). Skill Check Prep, "practice missed" and ?topic= links now scroll through the shared ddView helper, so they also move the page inside Canvas. Phones and tablets are unchanged.
 
 Game design and chemistry by ItsDrDan. Code written with AI assistance (Claude) and checked by the author. © ItsDrDan, all rights reserved; free to play, reuse by permission only (see LICENSE).
